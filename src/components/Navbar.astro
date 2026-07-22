@@ -21,7 +21,7 @@ import ThemeSwitcher from './ThemeSwitcher.astro';
         <ul class="flex gap-6">
           {NAVIGATION.map(link => (
             <li>
-              <a href={`${import.meta.env.BASE_URL}${link.href.replace(/^\\//, '')}`} class="hover:text-[var(--accent-color)] transition-colors">
+              <a href={`${import.meta.env.BASE_URL}${link.href.startsWith('/') ? link.href.slice(1) : link.href}`} class="hover:text-[var(--accent-color)] transition-colors">
                 {link.name}
               </a>
             </li>
@@ -50,7 +50,7 @@ import ThemeSwitcher from './ThemeSwitcher.astro';
     <ul class="flex flex-col py-2 font-mono text-sm">
       {NAVIGATION.map(link => (
         <li>
-          <a href={`${import.meta.env.BASE_URL}${link.href.replace(/^\//, '')}`} class="block px-6 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-[var(--accent-color)] transition-colors border-b border-gray-100 dark:border-gray-800">
+          <a href={`${import.meta.env.BASE_URL}${link.href.startsWith('/') ? link.href.slice(1) : link.href}`} class="block px-6 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-[var(--accent-color)] transition-colors border-b border-gray-100 dark:border-gray-800">
             {link.name}
           </a>
         </li>
