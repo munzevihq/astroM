@@ -7,7 +7,8 @@ import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://astrom.munzevihq.com',
+  site: 'https://munzevihq.github.io',
+  base: '/astroM',
   vite: {
     plugins: [tailwindcss()]
   },
