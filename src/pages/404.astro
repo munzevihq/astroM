@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404: Not Found | astroM" description="Page not found.">
+  <div class="flex flex-col items-center justify-center min-h-[60vh] text-center font-mono">
+    
+    <div class="bg-[#0d1117] p-6 md:p-10 rounded-xl border border-gray-800 shadow-2xl max-w-2xl w-full text-left">
+      <div class="flex items-center gap-2 mb-6 border-b border-gray-800 pb-4">
+        <div class="w-3 h-3 rounded-full bg-red-500"></div>
+        <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+        <div class="w-3 h-3 rounded-full bg-green-500"></div>
+        <span class="text-gray-400 text-xs ml-2">guest@astrom:~/error</span>
+      </div>
+
+      <h1 class="text-6xl md:text-8xl font-bold text-red-500 mb-6 drop-shadow-md">404</h1>
+      
+      <p class="text-green-400 text-lg mb-2">$ cat error.log</p>
+      <p class="text-gray-300 mb-8">> Error: The requested file or directory was not found on this server.</p>
+      
+      <p class="text-gray-400 text-sm mb-8">> System rebooting to root directory in <span id="countdown" class="text-yellow-400 font-bold text-lg inline-block w-4 text-center">5</span> seconds...</p>
+      
+      <div class="flex flex-col sm:flex-row gap-4 mt-8 pt-6 border-t border-gray-800">
+        <button id="go-back-btn" class="px-6 py-3 bg-gray-800 hover:bg-gray-700 text-gray-200 rounded-md transition-colors flex items-center justify-center gap-2">
+          <span class="font-bold">cd ..</span>
+          <span class="text-xs opacity-70">(Go Back)</span>
+        </button>
+        <a href="/" class="px-6 py-3 bg-[var(--accent-color)] hover:opacity-90 text-white dark:text-gray-900 rounded-md transition-opacity flex items-center justify-center gap-2 font-bold">
+          <span>cd /</span>
+          <span class="text-xs opacity-70 font-normal">(Home)</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let seconds = 5;
+    const countdownEl = document.getElementById('countdown');
+    const goBackBtn = document.getElementById('go-back-btn');
+    
+    // Auto redirect timer
+    const interval = setInterval(() => {
+      seconds--;
+      if (countdownEl) {
+        countdownEl.innerText = seconds.toString();
+      }
+      
+      if (seconds <= 0) {
+        clearInterval(interval);
+        window.location.href = '/';
+      }
+    }, 1000);
+
+    // Go back button
+    if (goBackBtn) {
+      goBackBtn.addEventListener('click', () => {
+        clearInterval(interval); // Stop the auto-redirect if they click back
+        if (window.history.length > 1) {
+          window.history.back();
+        } else {
+          window.location.href = '/';
+        }
+      });
+    }
+  </script>
+</BaseLayout>

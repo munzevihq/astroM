@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const authors = await getCollection('authors');
+---
+
+<BaseLayout title="Authors | astroM" description="Meet the developers writing on astroM.">
+  <header class="mb-12 border-b border-gray-200 dark:border-gray-800 pb-8">
+    <h1 class="text-4xl font-bold mb-4 font-mono">~/authors</h1>
+    <p class="text-lg opacity-80 font-mono text-gray-500">> ls -l ./authors</p>
+  </header>
+  
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {authors.map(author => (
+      <a href={`/authors/${author.id}`} class="block border border-gray-200 dark:border-gray-800 p-6 rounded-xl hover:border-[var(--accent-color)] transition-colors group">
+        <h2 class="text-2xl font-bold mb-2 group-hover:text-[var(--accent-color)] transition-colors">{author.data.name}</h2>
+        <p class="text-sm opacity-80 mb-4">{author.data.bio}</p>
+        <span class="text-[var(--accent-color)] font-mono text-xs">View profile →</span>
+      </a>
+    ))}
+  </div>
+</BaseLayout>

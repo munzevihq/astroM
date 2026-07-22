@@ -1,0 +1,157 @@
+---
+import { NAVIGATION, LOGO } from '../config';
+import Search from './Search.astro';
+import ThemeSwitcher from './ThemeSwitcher.astro';
+---
+
+<header class="py-6 px-4 md:px-8 w-full border-b border-gray-200 dark:border-gray-800 relative z-40">
+  <div class="flex justify-between items-center">
+    <a href="/" class="flex items-center gap-2 text-xl font-bold font-mono text-[var(--accent-color)] hover:opacity-80 transition z-10">
+      {LOGO.image ? (
+        <img src={LOGO.image} alt={LOGO.text} class="w-8 h-8 rounded" />
+      ) : LOGO.iconSvg ? (
+        <Fragment set:html={LOGO.iconSvg} />
+      ) : null}
+      <span>{LOGO.text}</span>
+    </a>
+    
+    <div class="flex items-center gap-3 md:gap-6 font-mono text-sm">
+      <!-- Desktop Menu -->
+      <nav class="hidden md:block">
+        <ul class="flex gap-6">
+          {NAVIGATION.map(link => (
+            <li>
+              <a href={link.href} class="hover:text-[var(--accent-color)] transition-colors">
+                {link.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      
+      <!-- Search Component -->
+      <Search />
+      
+      <!-- Theme Switcher -->
+      <ThemeSwitcher />
+      
+      <!-- Mobile Menu Toggle Button -->
+      <button id="mobile-menu-toggle" class="md:hidden p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none" aria-label="Toggle Menu">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path id="hamburger-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+          <path id="close-icon" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Dropdown Menu -->
+  <nav id="mobile-menu" class="hidden absolute top-full left-0 w-full bg-[var(--bg-color)] border-b border-gray-200 dark:border-gray-800 shadow-lg md:hidden">
+    <ul class="flex flex-col py-2 font-mono text-sm">
+      {NAVIGATION.map(link => (
+        <li>
+          <a href={link.href} class="block px-6 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-[var(--accent-color)] transition-colors border-b border-gray-100 dark:border-gray-800">
+            {link.name}
+          </a>
+        </li>
+      ))}
+      <li class="px-6 py-4 border-b border-gray-100 dark:border-gray-800">
+        <!-- Mobile Search (Since standard Search is hidden on mobile in Search.astro) -->
+        <div class="flex items-center border border-gray-300 dark:border-gray-700 rounded-md px-3 py-2 bg-transparent focus-within:border-[var(--accent-color)] transition-colors">
+          <span class="text-gray-400 font-mono text-sm mr-2 whitespace-nowrap">$ find</span>
+          <input 
+            type="text" 
+            id="mobile-search-input" 
+            placeholder="Search..." 
+            class="bg-transparent border-none outline-none w-full text-sm font-mono placeholder:text-gray-500"
+            autocomplete="off"
+          />
+        </div>
+        <div id="mobile-search-results" class="mt-2 bg-[var(--bg-color)] rounded-md border-gray-200 dark:border-gray-800 max-h-48 overflow-y-auto hidden"></div>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<script>
+  import Fuse from 'fuse.js';
+
+  // Mobile Menu Toggle
+  const toggleBtn = document.getElementById('mobile-menu-toggle');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const hamburgerIcon = document.getElementById('hamburger-icon');
+  const closeIcon = document.getElementById('close-icon');
+
+  if (toggleBtn && mobileMenu && hamburgerIcon && closeIcon) {
+    toggleBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+      hamburgerIcon.classList.toggle('hidden');
+      closeIcon.classList.toggle('hidden');
+    });
+  }
+
+  // Mobile Search Logic
+  let searchIndex: any[] = [];
+  let fuse: any = null;
+
+  const mobileSearchInput = document.getElementById('mobile-search-input') as HTMLInputElement;
+  const mobileSearchResults = document.getElementById('mobile-search-results');
+
+  async function fetchSearchIndex() {
+    if (searchIndex.length === 0) {
+      try {
+        const response = await fetch('/search.json');
+        searchIndex = await response.json();
+        fuse = new Fuse(searchIndex, {
+          keys: ['title', 'category', 'tags'],
+          threshold: 0.3,
+          includeMatches: true
+        });
+      } catch (error) {
+        console.error('Failed to fetch search index:', error);
+      }
+    }
+  }
+
+  function displayResults(results: any[]) {
+    if (!mobileSearchResults) return;
+    
+    mobileSearchResults.innerHTML = '';
+    
+    if (results.length === 0) {
+      mobileSearchResults.innerHTML = '<div class="p-3 text-sm text-gray-500 font-mono">No matches found.</div>';
+    } else {
+      results.forEach(result => {
+        const post = result.item;
+        const div = document.createElement('a');
+        div.href = `/blog/${post.slug}`;
+        div.className = 'block p-3 border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors';
+        div.innerHTML = `
+          <div class="text-[var(--accent-color)] text-xs font-mono mb-1 uppercase tracking-wider">${post.category}</div>
+          <div class="font-bold text-sm">${post.title}</div>
+        `;
+        mobileSearchResults.appendChild(div);
+      });
+    }
+    
+    mobileSearchResults.classList.remove('hidden');
+  }
+
+  if (mobileSearchInput) {
+    mobileSearchInput.addEventListener('focus', fetchSearchIndex);
+    
+    mobileSearchInput.addEventListener('input', (e) => {
+      const target = e.target as HTMLInputElement;
+      const query = target.value;
+      
+      if (query.length > 0) {
+        if (fuse) {
+          const results = fuse.search(query);
+          displayResults(results);
+        }
+      } else {
+        if (mobileSearchResults) mobileSearchResults.classList.add('hidden');
+      }
+    });
+  }
+</script>

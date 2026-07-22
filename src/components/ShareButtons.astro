@@ -1,0 +1,99 @@
+---
+import { SITE } from '../config';
+
+interface Props {
+  title: string;
+  url: string;
+}
+
+const { title, url } = Astro.props;
+const fullUrl = new URL(url, Astro.site || SITE.url).toString();
+
+const encodedTitle = encodeURIComponent(title);
+const encodedUrl = encodeURIComponent(fullUrl);
+
+const shareLinks = [
+  { name: 'X', url: `https://x.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}` },
+  { name: 'WhatsApp', url: `https://api.whatsapp.com/send?text=${encodedTitle} ${encodedUrl}` },
+  { name: 'Telegram', url: `https://t.me/share/url?url=${encodedUrl}&text=${encodedTitle}` },
+  { name: 'LinkedIn', url: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}` },
+  { name: 'Reddit', url: `https://reddit.com/submit?url=${encodedUrl}&title=${encodedTitle}` },
+  { name: 'Facebook', url: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}` },
+];
+---
+
+<div class="relative py-6 border-t border-b border-gray-200 dark:border-gray-800 my-10 flex items-center gap-4">
+  <span class="text-sm font-mono font-bold">Share:</span>
+  
+  <div class="relative inline-block text-left">
+    <button type="button" id="share-menu-button" class="inline-flex justify-center items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-md shadow-sm bg-transparent text-sm font-medium hover:border-[var(--accent-color)] hover:text-[var(--accent-color)] focus:outline-none transition-colors" aria-expanded="false" aria-haspopup="true">
+      Share Post
+      <svg class="-mr-1 ml-1 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+      </svg>
+    </button>
+
+    <div id="share-menu-dropdown" class="origin-top-left absolute left-0 mt-2 w-48 rounded-md shadow-lg bg-white dark:bg-[#0d1117] ring-1 ring-black ring-opacity-5 focus:outline-none hidden border border-gray-200 dark:border-gray-800 z-10">
+      <div class="py-1">
+        {shareLinks.map(link => (
+          <a href={link.url} target="_blank" rel="noopener noreferrer" class="text-gray-700 dark:text-gray-300 block px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-[var(--accent-color)] transition-colors font-mono">
+            {link.name}
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <button id="copy-link-btn" data-url={fullUrl} class="inline-flex justify-center items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-md shadow-sm bg-transparent text-sm font-medium hover:border-[var(--accent-color)] hover:text-[var(--accent-color)] focus:outline-none transition-colors" title="Copy link to clipboard">
+    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
+    </svg>
+    <span id="copy-link-text">Copy Link</span>
+  </button>
+</div>
+
+<script>
+  // Toggle Dropdown
+  const shareBtn = document.getElementById('share-menu-button');
+  const shareDropdown = document.getElementById('share-menu-dropdown');
+
+  if (shareBtn && shareDropdown) {
+    shareBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isExpanded = shareBtn.getAttribute('aria-expanded') === 'true';
+      shareBtn.setAttribute('aria-expanded', String(!isExpanded));
+      shareDropdown.classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!shareBtn.contains(e.target as Node) && !shareDropdown.contains(e.target as Node)) {
+        shareDropdown.classList.add('hidden');
+        shareBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  // Copy Link functionality
+  const copyBtn = document.getElementById('copy-link-btn');
+  const copyText = document.getElementById('copy-link-text');
+  
+  if (copyBtn && copyText) {
+    copyBtn.addEventListener('click', async () => {
+      const url = copyBtn.getAttribute('data-url');
+      if (url) {
+        try {
+          await navigator.clipboard.writeText(url);
+          const originalText = copyText.innerText;
+          copyText.innerText = 'Copied!';
+          copyBtn.classList.add('text-[var(--accent-color)]', 'border-[var(--accent-color)]');
+          setTimeout(() => {
+            copyText.innerText = originalText;
+            copyBtn.classList.remove('text-[var(--accent-color)]', 'border-[var(--accent-color)]');
+          }, 2000);
+        } catch (err) {
+          console.error('Failed to copy: ', err);
+        }
+      }
+    });
+  }
+</script>

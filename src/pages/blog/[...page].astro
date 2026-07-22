@@ -1,0 +1,64 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogCard from '../../components/BlogCard.astro';
+import type { Page } from 'astro';
+import type { CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths({ paginate }: { paginate: Function }) {
+  const posts = await getCollection('blog', ({ data }) => {
+    return import.meta.env.PROD ? data.draft !== true : true;
+  });
+  
+  const sortedPosts = posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+  
+  // Generate pages (6 posts per page)
+  return paginate(sortedPosts, { pageSize: 6 });
+}
+
+interface Props {
+  page: Page<CollectionEntry<'blog'>>;
+}
+
+const { page } = Astro.props;
+---
+
+<BaseLayout title={`Blog - Page ${page.currentPage} | astroM`} description="All articles and posts.">
+  <header class="mb-12 border-b border-gray-200 dark:border-gray-800 pb-8">
+    <h1 class="text-4xl font-bold mb-4 font-mono">~/blog</h1>
+    <p class="text-lg opacity-80 font-mono text-gray-500">> ls -lt --time-style=long-iso</p>
+  </header>
+  
+  <div class="grid grid-cols-1 gap-8 mb-16">
+    {page.data.map(post => (
+      <BlogCard post={post} />
+    ))}
+  </div>
+
+  {/* Pagination Navigation */}
+  {(page.url.prev || page.url.next) && (
+    <nav class="flex justify-between items-center border-t border-gray-200 dark:border-gray-800 pt-8 font-mono">
+      <div>
+        {page.url.prev && (
+          <a href={page.url.prev} class="flex items-center gap-2 hover:text-[var(--accent-color)] transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+            Newer Posts
+          </a>
+        )}
+      </div>
+      
+      <div class="text-sm text-gray-500">
+        Page {page.currentPage} of {page.lastPage}
+      </div>
+      
+      <div>
+        {page.url.next && (
+          <a href={page.url.next} class="flex items-center gap-2 hover:text-[var(--accent-color)] transition-colors">
+            Older Posts
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+          </a>
+        )}
+      </div>
+    </nav>
+  )}
+</BaseLayout>
