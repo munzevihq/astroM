@@ -1,0 +1,18 @@
+---
+import { SOCIALS, SITE } from '../config';
+import SocialIcon from './SocialIcon.astro';
+const today = new Date();
+---
+
+<footer class="py-8 px-4 mt-auto text-center font-mono text-sm opacity-70">
+  <div class="max-w-4xl mx-auto border-t border-gray-200 dark:border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+    <p>&copy; {today.getFullYear()} {SITE.title}. All rights reserved. Designed by <a href={SITE.authorUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--accent-color)] transition-colors underline underline-offset-2">{SITE.author}</a>.</p>
+    <div class="flex gap-4">
+      {SOCIALS.map(social => (
+        <a href={social.href} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--accent-color)] transition-colors p-1" aria-label={social.name}>
+          <SocialIcon platform={social.name} />
+        </a>
+      ))}
+    </div>
+  </div>
+</footer>

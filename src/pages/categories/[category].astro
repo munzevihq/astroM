@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogCard from '../../components/BlogCard.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  const categories = [...new Set(posts.map(post => post.data.category))];
+  
+  return categories.map(category => {
+    const categoryPosts = posts.filter(post => post.data.category === category && !post.data.draft);
+    return {
+      params: { category: category.toLowerCase() },
+      props: { category, posts: categoryPosts },
+    };
+  });
+}
+
+const { category, posts } = Astro.props;
+---
+
+<BaseLayout title={`Category: ${category} | astroM`} description={`Posts in category ${category}`}>
+  <header class="mb-12 border-b border-gray-200 dark:border-gray-800 pb-8">
+    <div class="text-sm font-mono text-[var(--accent-color)] mb-2">CATEGORY</div>
+    <h1 class="text-4xl font-bold font-mono">~/{category.toLowerCase()}</h1>
+  </header>
+  
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+    {posts.map(post => (
+      <BlogCard post={post} />
+    ))}
+  </div>
+</BaseLayout>

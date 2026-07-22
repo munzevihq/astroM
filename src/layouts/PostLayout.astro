@@ -1,0 +1,120 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import ShareButtons from '../components/ShareButtons.astro';
+import SimilarPosts from '../components/SimilarPosts.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+import { getEntry } from 'astro:content';
+import readingTime from 'reading-time';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  headings?: any[];
+}
+
+const { post, headings = [] } = Astro.props;
+const author = await getEntry(post.data.author);
+const readTime = readingTime(post.body || '').text;
+---
+
+<BaseLayout title={post.data.seo?.title || post.data.title} description={post.data.seo?.description || post.data.title}>
+  <div class="flex flex-col xl:flex-row gap-12 items-start relative">
+    <article class="prose dark:prose-invert max-w-none w-full xl:max-w-[760px] prose-a:text-[var(--accent-color)] prose-headings:font-bold prose-pre:bg-[#0d1117] prose-pre:border prose-pre:border-gray-800 prose-pre:relative">
+    <header class="mb-10 text-center">
+      <div class="flex flex-wrap items-center justify-center gap-2 text-sm font-mono opacity-70 mb-4">
+        <time datetime={post.data.pubDate.toISOString()}>
+          {
+            post.data.pubDate.toLocaleDateString('en-US', {
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
+            })
+          }
+        </time>
+        <span>•</span>
+        <span>{readTime}</span>
+        <span>•</span>
+        <a href={`/categories/${post.data.category.toLowerCase()}`} class="text-[var(--accent-color)] hover:underline uppercase tracking-wider">{post.data.category}</a>
+      </div>
+      <h1 class="text-4xl md:text-5xl mb-6 font-bold">{post.data.title}</h1>
+      
+      <div class="flex items-center justify-center gap-4 text-sm mt-8">
+        {author && (
+          <a href={`/authors/${author.id}`} class="flex items-center gap-2 hover:text-[var(--accent-color)] transition-colors opacity-80 hover:opacity-100">
+            <span class="font-bold">By {author.data.name}</span>
+          </a>
+        )}
+      </div>
+    </header>
+
+    {post.data.coverImage && (
+      <img src={post.data.coverImage.src} alt={post.data.title} class="w-full rounded-xl mb-10 object-cover aspect-video" />
+    )}
+
+    <div class="content font-serif text-lg leading-relaxed">
+      <slot />
+    </div>
+
+    <ShareButtons title={post.data.title} url={Astro.url.pathname} />
+
+    <footer class="pt-4 border-gray-200 dark:border-gray-800">
+      <div class="flex flex-wrap gap-2 mb-8">
+        {post.data.tags.map(tag => (
+          <a href={`/tags/${tag}`} class="text-sm bg-gray-100 dark:bg-gray-800 px-3 py-1 rounded-md opacity-80 hover:opacity-100 hover:text-[var(--accent-color)] transition-colors font-mono">
+            #{tag}
+          </a>
+        ))}
+      </div>
+    </footer>
+    
+    <SimilarPosts currentPost={post} maxPosts={2} />
+  </article>
+
+  {headings && headings.length > 0 && (
+    <aside class="hidden xl:block w-64 shrink-0 mt-8">
+      <TableOfContents headings={headings} />
+    </aside>
+  )}
+  </div>
+
+  <!-- Copy Code Button Script -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const blocks = document.querySelectorAll('pre');
+      
+      blocks.forEach((block) => {
+        // Container for relative positioning
+        if (block.parentNode && (block.parentNode as HTMLElement).className !== 'code-block-wrapper') {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'code-block-wrapper relative group';
+          block.parentNode.insertBefore(wrapper, block);
+          wrapper.appendChild(block);
+          
+          const button = document.createElement('button');
+          button.className = 'copy-code-btn absolute top-2 right-2 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-mono py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity focus:opacity-100';
+          button.innerText = 'Copy';
+          
+          button.addEventListener('click', async () => {
+            const code = block.querySelector('code');
+            if (code) {
+              try {
+                await navigator.clipboard.writeText(code.innerText);
+                button.innerText = 'Copied!';
+                button.classList.add('text-green-400');
+                setTimeout(() => {
+                  button.innerText = 'Copy';
+                  button.classList.remove('text-green-400');
+                }, 2000);
+              } catch (err) {
+                console.error('Failed to copy text: ', err);
+                button.innerText = 'Error';
+              }
+            }
+          });
+          
+          wrapper.appendChild(button);
+        }
+      });
+    });
+  </script>
+</BaseLayout>

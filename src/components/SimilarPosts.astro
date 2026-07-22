@@ -1,0 +1,41 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import BlogCard from './BlogCard.astro';
+
+interface Props {
+  currentPost: CollectionEntry<'blog'>;
+  maxPosts?: number;
+}
+
+const { currentPost, maxPosts = 2 } = Astro.props;
+
+const allPosts = await getCollection('blog', ({ data, id }) => {
+  return data.draft !== true && id !== currentPost.id;
+});
+
+const similarPosts = allPosts.map(post => {
+  let score = 0;
+  if (post.data.category === currentPost.data.category) score += 2;
+  
+  post.data.tags.forEach(tag => {
+    if (currentPost.data.tags.includes(tag)) score += 1;
+  });
+  
+  return { post, score };
+})
+.filter(item => item.score > 0)
+.sort((a, b) => b.score - a.score)
+.slice(0, maxPosts)
+.map(item => item.post);
+---
+
+{similarPosts.length > 0 && (
+  <section class="mt-16 pt-8 border-t border-gray-200 dark:border-gray-800">
+    <h3 class="text-2xl font-bold mb-6 font-mono">~/similar-posts</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {similarPosts.map(post => (
+        <BlogCard post={post} />
+      ))}
+    </div>
+  </section>
+)}

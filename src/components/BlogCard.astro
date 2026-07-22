@@ -1,0 +1,38 @@
+---
+import { type CollectionEntry } from 'astro:content';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+
+const { post } = Astro.props;
+---
+
+<article class="group relative flex flex-col gap-3 border border-gray-200 dark:border-gray-800 p-5 rounded-xl hover:border-[var(--accent-color)] transition-colors">
+  <div class="flex items-center gap-2 text-xs font-mono opacity-70 mb-1">
+    <time datetime={post.data.pubDate.toISOString()}>
+      {
+        post.data.pubDate.toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+        })
+      }
+    </time>
+    <span>•</span>
+    <span class="text-[var(--accent-color)] font-medium uppercase tracking-wider">{post.data.category}</span>
+  </div>
+  
+  <h3 class="text-xl font-bold group-hover:text-[var(--accent-color)] transition-colors">
+    <a href={`/blog/${post.id}`}>
+      <span class="absolute inset-0"></span>
+      {post.data.title}
+    </a>
+  </h3>
+  
+  <div class="flex gap-2 mt-auto pt-4 flex-wrap">
+    {post.data.tags.map(tag => (
+      <span class="text-xs bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-md opacity-80">#{tag}</span>
+    ))}
+  </div>
+</article>

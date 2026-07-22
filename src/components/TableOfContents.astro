@@ -1,0 +1,31 @@
+---
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+}
+
+const { headings } = Astro.props;
+
+// Filter to only show h2 and h3
+const toc = headings.filter((h) => h.depth > 1 && h.depth < 4);
+---
+
+{toc.length > 0 && (
+  <nav class="toc font-mono text-sm border-l-2 border-gray-200 dark:border-gray-800 pl-4 py-2 sticky top-8">
+    <h3 class="font-bold mb-4 uppercase tracking-wider text-xs text-gray-500">Table of Contents</h3>
+    <ul class="flex flex-col gap-2">
+      {toc.map((heading) => (
+        <li class={`heading-level-${heading.depth} ${heading.depth === 3 ? 'ml-4' : ''}`}>
+          <a href={`#${heading.slug}`} class="text-gray-600 dark:text-gray-400 hover:text-[var(--accent-color)] dark:hover:text-[var(--accent-color)] transition-colors inline-block py-1 line-clamp-2">
+            {heading.text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}

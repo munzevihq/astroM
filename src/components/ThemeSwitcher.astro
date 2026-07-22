@@ -1,0 +1,71 @@
+---
+---
+
+<button id="theme-toggle" class="relative p-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--accent-color)]" aria-label="Toggle theme">
+  <!-- Sun Icon (Light) -->
+  <svg id="icon-light" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+  </svg>
+  
+  <!-- Moon Icon (Dark) -->
+  <svg id="icon-dark" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+  </svg>
+
+  <!-- Document/Paper Icon (Paper) -->
+  <svg id="icon-paper" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+  </svg>
+</button>
+
+<script>
+  function setupThemeSwitcher() {
+    const themes = ['dark', 'light', 'paper'];
+    const toggleBtn = document.getElementById('theme-toggle');
+    
+    const iconDark = document.getElementById('icon-dark');
+    const iconLight = document.getElementById('icon-light');
+    const iconPaper = document.getElementById('icon-paper');
+
+    function updateIcon(theme: string) {
+      if (iconDark && iconLight && iconPaper) {
+        iconDark.classList.add('hidden');
+        iconLight.classList.add('hidden');
+        iconPaper.classList.add('hidden');
+        
+        if (theme === 'dark') iconDark.classList.remove('hidden');
+        else if (theme === 'light') iconLight.classList.remove('hidden');
+        else if (theme === 'paper') iconPaper.classList.remove('hidden');
+      }
+    }
+
+    if (toggleBtn) {
+      // Initial setup
+      const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+      updateIcon(currentTheme);
+
+      toggleBtn.addEventListener('click', () => {
+        let current = document.documentElement.getAttribute('data-theme') || 'dark';
+        let nextIndex = (themes.indexOf(current) + 1) % themes.length;
+        let nextTheme = themes[nextIndex];
+        
+        // Apply theme
+        document.documentElement.setAttribute('data-theme', nextTheme);
+        
+        // Toggle Tailwind's dark class explicitly if needed
+        if (nextTheme === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+
+        localStorage.setItem('theme', nextTheme);
+        updateIcon(nextTheme);
+      });
+    }
+  }
+
+  // Setup on initial load and after every view transition
+  setupThemeSwitcher();
+  document.addEventListener('astro:page-load', setupThemeSwitcher);
+</script>

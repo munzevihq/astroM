@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-paper-bg: #fdf6e3;
+  --color-paper-text: #657b83;
+  --color-paper-accent: #cb4b16;
+  
+  --color-dark-bg: #121212;
+  --color-dark-text: #e5e5e5;
+  --color-dark-accent: #38bdf8;
+
+  --color-light-bg: #ffffff;
+  --color-light-text: #0f172a;
+  --color-light-accent: #0284c7;
+}
+
+@layer base {
+  :root {
+    --bg-color: var(--color-light-bg);
+    --text-color: var(--color-light-text);
+    --accent-color: var(--color-light-accent);
+  }
+
+  [data-theme='dark'] {
+    --bg-color: var(--color-dark-bg);
+    --text-color: var(--color-dark-text);
+    --accent-color: var(--color-dark-accent);
+  }
+
+  [data-theme='paper'] {
+    --bg-color: var(--color-paper-bg);
+    --text-color: var(--color-paper-text);
+    --accent-color: var(--color-paper-accent);
+  }
+
+  body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+}

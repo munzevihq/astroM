@@ -1,0 +1,93 @@
+---
+---
+
+<div class="relative w-full max-w-xs group hidden md:block">
+  <div class="flex items-center border border-gray-300 dark:border-gray-700 rounded-md px-3 py-1.5 bg-transparent focus-within:border-[var(--accent-color)] transition-colors">
+    <span class="text-gray-400 font-mono text-sm mr-2 whitespace-nowrap">$ find</span>
+    <input 
+      type="text" 
+      id="search-input" 
+      placeholder="Search..." 
+      class="bg-transparent border-none outline-none w-full text-sm font-mono placeholder:text-gray-500"
+      autocomplete="off"
+    />
+  </div>
+
+  <div id="search-results" class="absolute top-full right-0 w-80 mt-2 bg-white dark:bg-[#0d1117] border border-gray-200 dark:border-gray-800 rounded-md shadow-xl max-h-96 overflow-y-auto hidden z-50">
+    <!-- Results populated by JS -->
+  </div>
+</div>
+
+<script>
+  import Fuse from 'fuse.js';
+
+  let searchIndex: any[] = [];
+  let fuse: any = null;
+
+  const searchInput = document.getElementById('search-input') as HTMLInputElement;
+  const searchResults = document.getElementById('search-results');
+
+  async function fetchSearchIndex() {
+    if (searchIndex.length === 0) {
+      try {
+        const response = await fetch('/search.json');
+        searchIndex = await response.json();
+        fuse = new Fuse(searchIndex, {
+          keys: ['title', 'category', 'tags'],
+          threshold: 0.3,
+          includeMatches: true
+        });
+      } catch (error) {
+        console.error('Failed to fetch search index:', error);
+      }
+    }
+  }
+
+  function displayResults(results: any[]) {
+    if (!searchResults) return;
+    
+    searchResults.innerHTML = '';
+    
+    if (results.length === 0) {
+      searchResults.innerHTML = '<div class="p-4 text-sm text-gray-500 font-mono">No matches found.</div>';
+    } else {
+      results.forEach(result => {
+        const post = result.item;
+        const div = document.createElement('a');
+        div.href = `/blog/${post.slug}`;
+        div.className = 'block p-3 border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors';
+        div.innerHTML = `
+          <div class="text-[var(--accent-color)] text-xs font-mono mb-1 uppercase tracking-wider">${post.category}</div>
+          <div class="font-bold text-sm">${post.title}</div>
+        `;
+        searchResults.appendChild(div);
+      });
+    }
+    
+    searchResults.classList.remove('hidden');
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('focus', fetchSearchIndex);
+    
+    searchInput.addEventListener('input', (e) => {
+      const target = e.target as HTMLInputElement;
+      const query = target.value;
+      
+      if (query.length > 0) {
+        if (fuse) {
+          const results = fuse.search(query);
+          displayResults(results);
+        }
+      } else {
+        if (searchResults) searchResults.classList.add('hidden');
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!searchInput.contains(e.target as Node) && searchResults && !searchResults.contains(e.target as Node)) {
+        searchResults.classList.add('hidden');
+      }
+    });
+  }
+</script>

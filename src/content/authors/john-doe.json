@@ -1,0 +1,8 @@
+{
+  "name": "John Doe",
+  "bio": "A passionate Astro developer and UI designer.",
+  "social": {
+    "twitter": "https://twitter.com/johndoe",
+    "github": "https://github.com/johndoe"
+  }
+}
