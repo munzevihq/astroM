@@ -30,7 +30,9 @@
   async function fetchSearchIndex() {
     if (searchIndex.length === 0) {
       try {
-        const response = await fetch('/search.json');
+        // BASE_URL is injected by Astro during build
+        const baseUrl = import.meta.env.BASE_URL;
+        const response = await fetch(`${baseUrl}search.json`);
         searchIndex = await response.json();
         fuse = new Fuse(searchIndex, {
           keys: ['title', 'category', 'tags'],
@@ -51,10 +53,12 @@
     if (results.length === 0) {
       searchResults.innerHTML = '<div class="p-4 text-sm text-gray-500 font-mono">No matches found.</div>';
     } else {
+      const baseUrl = import.meta.env.BASE_URL;
+      
       results.forEach(result => {
         const post = result.item;
         const div = document.createElement('a');
-        div.href = `/blog/${post.slug}`;
+        div.href = `${baseUrl}blog/${post.slug}`;
         div.className = 'block p-3 border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors';
         div.innerHTML = `
           <div class="text-[var(--accent-color)] text-xs font-mono mb-1 uppercase tracking-wider">${post.category}</div>

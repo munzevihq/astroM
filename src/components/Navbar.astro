@@ -6,7 +6,7 @@ import ThemeSwitcher from './ThemeSwitcher.astro';
 
 <header class="py-6 px-4 md:px-8 w-full border-b border-gray-200 dark:border-gray-800 relative z-40">
   <div class="flex justify-between items-center">
-    <a href="/" class="flex items-center gap-2 text-xl font-bold font-mono text-[var(--accent-color)] hover:opacity-80 transition z-10">
+    <a href={import.meta.env.BASE_URL} class="flex items-center gap-2 text-xl font-bold font-mono text-[var(--accent-color)] hover:opacity-80 transition z-10">
       {LOGO.image ? (
         <img src={LOGO.image} alt={LOGO.text} class="w-8 h-8 rounded" />
       ) : LOGO.iconSvg ? (
@@ -21,7 +21,7 @@ import ThemeSwitcher from './ThemeSwitcher.astro';
         <ul class="flex gap-6">
           {NAVIGATION.map(link => (
             <li>
-              <a href={link.href} class="hover:text-[var(--accent-color)] transition-colors">
+              <a href={`${import.meta.env.BASE_URL}${link.href.replace(/^\\//, '')}`} class="hover:text-[var(--accent-color)] transition-colors">
                 {link.name}
               </a>
             </li>
@@ -50,7 +50,7 @@ import ThemeSwitcher from './ThemeSwitcher.astro';
     <ul class="flex flex-col py-2 font-mono text-sm">
       {NAVIGATION.map(link => (
         <li>
-          <a href={link.href} class="block px-6 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-[var(--accent-color)] transition-colors border-b border-gray-100 dark:border-gray-800">
+          <a href={`${import.meta.env.BASE_URL}${link.href.replace(/^\//, '')}`} class="block px-6 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-[var(--accent-color)] transition-colors border-b border-gray-100 dark:border-gray-800">
             {link.name}
           </a>
         </li>
@@ -100,7 +100,9 @@ import ThemeSwitcher from './ThemeSwitcher.astro';
   async function fetchSearchIndex() {
     if (searchIndex.length === 0) {
       try {
-        const response = await fetch('/search.json');
+        // BASE_URL is injected by Astro during build
+        const baseUrl = import.meta.env.BASE_URL;
+        const response = await fetch(`${baseUrl}search.json`);
         searchIndex = await response.json();
         fuse = new Fuse(searchIndex, {
           keys: ['title', 'category', 'tags'],
@@ -117,6 +119,7 @@ import ThemeSwitcher from './ThemeSwitcher.astro';
     if (!mobileSearchResults) return;
     
     mobileSearchResults.innerHTML = '';
+    const baseUrl = import.meta.env.BASE_URL;
     
     if (results.length === 0) {
       mobileSearchResults.innerHTML = '<div class="p-3 text-sm text-gray-500 font-mono">No matches found.</div>';
@@ -124,7 +127,7 @@ import ThemeSwitcher from './ThemeSwitcher.astro';
       results.forEach(result => {
         const post = result.item;
         const div = document.createElement('a');
-        div.href = `/blog/${post.slug}`;
+        div.href = `${baseUrl}blog/${post.slug}`;
         div.className = 'block p-3 border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors';
         div.innerHTML = `
           <div class="text-[var(--accent-color)] text-xs font-mono mb-1 uppercase tracking-wider">${post.category}</div>
