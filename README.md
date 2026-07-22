@@ -1,5 +1,7 @@
 # 🚀 astroM Terminal Theme
 
+**[🔴 Live Demo: https://munzevihq.github.io/astroM/](https://munzevihq.github.io/astroM/)**
+
 **astroM** is a minimalist, incredibly fast, and developer-focused Astro blog theme built with modern web standards. By blending "Terminal" aesthetics with modern UI principles, it offers a unique reading experience for personal blogs, portfolios, and technical documentation.
 
 ## ✨ Features
@@ -33,6 +35,7 @@ Manage your theme easily from a single file (`src/config.ts`) without getting lo
 1. **Clone the repository:**
    ```bash
    git clone https://github.com/munzevihq/astroM.git
+   cd astroM
    ```
 
 2. **Install dependencies:**
@@ -56,6 +59,14 @@ Manage your theme easily from a single file (`src/config.ts`) without getting lo
 - **Search:** Fuse.js
 - **Integrations:** `reading-time`, MDX, Sitemap, RSS
 
+## 📄 License
+
+This project is open-source and licensed under the **MIT License**. You are completely free to use, modify, and distribute it for both personal and commercial projects.
+
 ---
 
-*Designed and developed by [munzevihq](https://github.com/munzevihq).*
+<div align="center">
+  <strong>The Countryside Lab</strong><br>
+  <em>"Where the signals reach, where the noise ends."</em><br>
+  by <a href="https://github.com/munzevihq">munzevihq</a>
+</div>
